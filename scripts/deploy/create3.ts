@@ -91,6 +91,18 @@ export const CCTP_CLAIM_EXECUTOR_CREATE3_SALT = keccak256(
 export const CCTP_CLAIM_EXECUTOR_V2_EXPECTED_ADDRESS =
   '0x424a31A57F7C63918eCaA2Fac38016A8af5A6eC2';
 
+/** CREATE3 salt label for the CctpClaimExecutor instance whose immutable token is EURC. */
+export const CCTP_EURC_CLAIM_EXECUTOR_CREATE3_SALT_TEXT = 'CctpClaimExecutorEURC';
+
+/** Keccak256 salt for the EURC CctpClaimExecutor CREATE3 deployments. */
+export const CCTP_EURC_CLAIM_EXECUTOR_CREATE3_SALT = keccak256(
+  toUtf8Bytes(CCTP_EURC_CLAIM_EXECUTOR_CREATE3_SALT_TEXT),
+);
+
+/** EURC CctpClaimExecutor CREATE3 address for salt `CctpClaimExecutorEURC` via canonical CreateX. */
+export const CCTP_EURC_CLAIM_EXECUTOR_EXPECTED_ADDRESS =
+  '0x65ABcDd2f4f1Dc132FdCa7c7660366e488f4B5f9';
+
 /** CREATE3 salt label used by `deployEtherealExecutor.ts`. */
 export const ETHEREAL_EXECUTOR_CREATE3_SALT_TEXT = 'EtherealExecutor';
 

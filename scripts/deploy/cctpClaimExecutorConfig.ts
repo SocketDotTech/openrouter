@@ -2,6 +2,12 @@
  * Per-chain Circle CCTP v2 config for CctpClaimExecutor deployment.
  */
 import { CHAIN_IDS } from '../e2e/config';
+import {
+  CCTP_CLAIM_EXECUTOR_CREATE3_SALT,
+  CCTP_CLAIM_EXECUTOR_CREATE3_SALT_TEXT,
+  CCTP_EURC_CLAIM_EXECUTOR_CREATE3_SALT,
+  CCTP_EURC_CLAIM_EXECUTOR_CREATE3_SALT_TEXT,
+} from './create3';
 
 export const CCTP_MESSAGE_TRANSMITTER =
   '0x81D40F21F12A8F0E3252Bccb954D722d4c464B64';
@@ -108,3 +114,63 @@ export const CCTP_CLAIM_EXECUTOR_CHAIN_CONFIG: Record<number, CctpClaimExecutorC
 export const CCTP_CLAIM_EXECUTOR_CHAIN_IDS = Object.keys(CCTP_CLAIM_EXECUTOR_CHAIN_CONFIG).map(
   (id) => Number(id),
 );
+
+/**
+ * Circle EURC on chains where Circle's non-USDC CCTP layer has EURC enabled
+ * (GET https://iris-api.circle.com/v2/cctpx/tokens). The same CctpClaimExecutor
+ * bytecode is deployed with EURC as its immutable token, so the relay fee is
+ * taken in EURC exactly like the USDC instance.
+ */
+export const CCTP_EURC_ADDRESSES: Record<number, string> = {
+  [CHAIN_IDS.ETHEREUM]: '0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c',
+  [CHAIN_IDS.AVALANCHE]: '0xC891EB4cbdEFf6e073e859e987815Ed1505c2ACD',
+  [CHAIN_IDS.BASE]: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42',
+  [CHAIN_IDS.WORLDCHAIN]: '0x1C60ba0A0eD1019e8Eb035E6daF4155A5cE2380B',
+  [CHAIN_IDS.INK]: '0x7956dB5b0e49d12CF9f1216BBb8f60e2D719A63f',
+  [CHAIN_IDS.ARC]: '0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1',
+};
+
+export type CctpClaimExecutorToken = 'USDC' | 'EURC';
+
+export type CctpClaimExecutorDeployment = {
+  token: CctpClaimExecutorToken;
+  saltText: string;
+  salt: string;
+  /** Key in deployments/<stage>/addresses/<network>.json */
+  addressKey: 'CctpClaimExecutor' | 'CctpClaimExecutorEURC';
+  chains: Record<number, CctpClaimExecutorChainConfig>;
+};
+
+/** Selects the executor instance from env `CCTP_CLAIM_EXECUTOR_TOKEN` (default USDC). */
+export function resolveCctpClaimExecutorDeployment(): CctpClaimExecutorDeployment {
+  const token = (process.env.CCTP_CLAIM_EXECUTOR_TOKEN?.trim().toUpperCase() ||
+    'USDC') as CctpClaimExecutorToken;
+
+  if (token === 'USDC') {
+    return {
+      token,
+      saltText: CCTP_CLAIM_EXECUTOR_CREATE3_SALT_TEXT,
+      salt: CCTP_CLAIM_EXECUTOR_CREATE3_SALT,
+      addressKey: 'CctpClaimExecutor',
+      chains: CCTP_CLAIM_EXECUTOR_CHAIN_CONFIG,
+    };
+  }
+
+  if (token === 'EURC') {
+    const chains = Object.fromEntries(
+      Object.entries(CCTP_EURC_ADDRESSES).map(([chainId, eurc]) => [
+        chainId,
+        { chainId: Number(chainId), messageTransmitter: CCTP_MESSAGE_TRANSMITTER, usdcAddress: eurc },
+      ]),
+    );
+    return {
+      token,
+      saltText: CCTP_EURC_CLAIM_EXECUTOR_CREATE3_SALT_TEXT,
+      salt: CCTP_EURC_CLAIM_EXECUTOR_CREATE3_SALT,
+      addressKey: 'CctpClaimExecutorEURC',
+      chains,
+    };
+  }
+
+  throw new Error(`Unsupported CCTP_CLAIM_EXECUTOR_TOKEN: ${token}`);
+}

@@ -12,6 +12,7 @@
  * Optional env:
  *   DRY_RUN=true
  *   CHAINS=base,arbitrum
+ *   CCTP_CLAIM_EXECUTOR_TOKEN=EURC — deploys the EURC instance (salt `CctpClaimExecutorEURC`)
  *   PARALLELISM=6
  */
 
@@ -30,8 +31,6 @@ import {
 import {
   CREATE_X_FACTORY,
   Create3ABI,
-  CCTP_CLAIM_EXECUTOR_CREATE3_SALT,
-  CCTP_CLAIM_EXECUTOR_CREATE3_SALT_TEXT,
   computeFinalAddress,
   decodeCreate3DeploymentFromTxReceipt,
   hasContractBytecode,
@@ -44,8 +43,8 @@ import {
 import { getDeploymentTransactionOverrides } from './transactionOverrides';
 import { writeCctpClaimExecutorAddress } from './cctpClaimExecutorAddresses';
 import {
-  CCTP_CLAIM_EXECUTOR_CHAIN_CONFIG,
-  CCTP_CLAIM_EXECUTOR_CHAIN_IDS,
+  CctpClaimExecutorDeployment,
+  resolveCctpClaimExecutorDeployment,
 } from './cctpClaimExecutorConfig';
 
 type NetworkRunResult = {
@@ -263,11 +262,12 @@ async function deployNetwork(params: {
   owner: string;
   solverSigner: string;
   dryRun: boolean;
+  deployment: CctpClaimExecutorDeployment;
 }): Promise<NetworkRunResult> {
-  const { network, deployerPrivateKey, owner, solverSigner, dryRun } = params;
+  const { network, deployerPrivateKey, owner, solverSigner, dryRun, deployment } = params;
   console.log(`--- ${network.name} (chainId=${network.chainId}) ---`);
 
-  const chainConfig = CCTP_CLAIM_EXECUTOR_CHAIN_CONFIG[network.chainId];
+  const chainConfig = deployment.chains[network.chainId];
   if (!chainConfig) {
     console.log(`  [${network.name}] Skipped — not a CCTP destination chain`);
     return EMPTY_RESULT;
@@ -284,7 +284,7 @@ async function deployNetwork(params: {
     const provider = createNetworkProvider(network);
     const wallet = new Wallet(deployerPrivateKey, provider);
     const create3Factory = new Contract(CREATE_X_FACTORY, Create3ABI, wallet);
-    const expectedAddress = await computeFinalAddress(CCTP_CLAIM_EXECUTOR_CREATE3_SALT, create3Factory);
+    const expectedAddress = await computeFinalAddress(deployment.salt, create3Factory);
     const existingBytecode = await provider.getCode(expectedAddress);
 
     if (hasContractBytecode(existingBytecode)) {
@@ -296,7 +296,7 @@ async function deployNetwork(params: {
         solverSigner,
         usdcAddress: chainConfig.usdcAddress,
       });
-      await writeCctpClaimExecutorAddress(network.name, expectedAddress);
+      await writeCctpClaimExecutorAddress(network.name, expectedAddress, 'prod', deployment.addressKey);
       console.log(`  [${network.name}] Already deployed: ${expectedAddress}`);
       return { ...EMPTY_RESULT, alreadyDeployed: 1 };
     }
@@ -314,7 +314,7 @@ async function deployNetwork(params: {
       provider,
     });
     const create3Deployment = await create3Factory.deployCreate3(
-      CCTP_CLAIM_EXECUTOR_CREATE3_SALT,
+      deployment.salt,
       initcode,
       txOverrides,
     );
@@ -341,7 +341,7 @@ async function deployNetwork(params: {
       usdcAddress: chainConfig.usdcAddress,
     });
 
-    await writeCctpClaimExecutorAddress(network.name, executorAddress);
+    await writeCctpClaimExecutorAddress(network.name, executorAddress, 'prod', deployment.addressKey);
     console.log(`  [${network.name}] Deployed: ${executorAddress}`);
     return { ...EMPTY_RESULT, deployed: 1 };
   } catch (err) {
@@ -356,10 +356,11 @@ async function main() {
   const deployerPrivateKey = resolvePrivateKey();
   const owner = resolveAddressEnv('OWNER_ADDRESS', DEFAULT_OWNER_ADDRESS);
   const solverSigner = resolveAddressEnv('SOLVER_SIGNER_ADDRESS');
+  const deployment = resolveCctpClaimExecutorDeployment();
 
   const networks = RECEIVER_DEPLOY_NETWORKS.filter(
     (network) =>
-      CCTP_CLAIM_EXECUTOR_CHAIN_IDS.includes(network.chainId) &&
+      deployment.chains[network.chainId] !== undefined &&
       (!chainFilter || chainFilter.has(network.name.toLowerCase())),
   );
 
@@ -370,7 +371,8 @@ async function main() {
   const parallelism = resolveParallelism(networks.length);
 
   console.log('CctpClaimExecutor CREATE3 batch deploy');
-  console.log('Salt:         ', CCTP_CLAIM_EXECUTOR_CREATE3_SALT_TEXT);
+  console.log('Token:        ', deployment.token);
+  console.log('Salt:         ', deployment.saltText);
   console.log('Owner:        ', owner);
   console.log('SolverSigner: ', solverSigner);
   console.log('Networks:     ', networks.map((n) => n.name).join(', '));
@@ -379,7 +381,7 @@ async function main() {
   console.log('');
 
   const results = await runWithConcurrency(networks, parallelism, (network) =>
-    deployNetwork({ network, deployerPrivateKey, owner, solverSigner, dryRun }),
+    deployNetwork({ network, deployerPrivateKey, owner, solverSigner, dryRun, deployment }),
   );
 
   const totals = results.reduce(
