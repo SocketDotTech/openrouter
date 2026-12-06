@@ -15,9 +15,8 @@ import { AbiCoder, ZeroAddress, isAddress } from 'ethers';
 import { RECEIVER_DEPLOY_NETWORKS } from './networks';
 import { readCctpClaimExecutorAddress } from './cctpClaimExecutorAddresses';
 import {
-  CCTP_CLAIM_EXECUTOR_CHAIN_CONFIG,
-  CCTP_CLAIM_EXECUTOR_CHAIN_IDS,
   CCTP_MESSAGE_TRANSMITTER,
+  resolveCctpClaimExecutorDeployment,
 } from './cctpClaimExecutorConfig';
 
 type ExplorerConfig =
@@ -439,12 +438,9 @@ async function readDeploymentRecords(params: {
 }): Promise<CctpClaimExecutorDeploymentRecord[]> {
   const records: CctpClaimExecutorDeploymentRecord[] = [];
   const requestedNetworks = new Set(process.argv.slice(2));
+  const deployment = resolveCctpClaimExecutorDeployment();
 
   for (const network of RECEIVER_DEPLOY_NETWORKS) {
-    if (!CCTP_CLAIM_EXECUTOR_CHAIN_IDS.includes(network.chainId)) {
-      continue;
-    }
-
     if (
       requestedNetworks.size > 0 &&
       !requestedNetworks.has(network.name)
@@ -452,12 +448,16 @@ async function readDeploymentRecords(params: {
       continue;
     }
 
-    const chainConfig = CCTP_CLAIM_EXECUTOR_CHAIN_CONFIG[network.chainId];
+    const chainConfig = deployment.chains[network.chainId];
     if (!chainConfig) {
       continue;
     }
 
-    const address = await readCctpClaimExecutorAddress(network.name);
+    const address = await readCctpClaimExecutorAddress(
+      network.name,
+      'prod',
+      deployment.addressKey,
+    );
     if (!address) {
       throw new Error(`Missing CctpClaimExecutor address for ${network.name}`);
     }
