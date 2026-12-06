@@ -1,0 +1,33 @@
+{
+  "cluster": "mainnet-beta",
+  "programId": "RFQZUZRw2kkz88cxBQNQjfqPHFQTXhZYetEdZ5ctDnP",
+  "programData": "EgitPq2Yu2AF7gVkvoE2ieJAckj6gqYeGZUHGC1pTD3V",
+  "deploySlot": 475737045,
+  "deployTx": "oGWKxcckn9yTHcEtatRzi62yZ6SPGn9PuXLwM7b6MQ4F93HuuKXFv2VEmS24iSA3HznLE8L4Lp1kQJKBRCuko8T",
+  "soSha256": "e161e92c8802cc034e76209dd10f72596b43e601c0bf8b308eabff2ff2b14457",
+  "soBytes": 545480,
+  "frozen": false,
+  "upgradeAuthority": { "address": "8bRxTfBQ5fZgwo4LgLdE8Cv8ufZYu2T9j9ZL2zeukMed", "kms": "alias/solana-rfq-vault-owner" },
+  "transactions": {
+    "initialize": "3xNKhBEwyimz6fGobVSKtWgRFnUT5GjgRPyAaWqNSq6brWjHo5zuz2DAjPV13noxPbdRRNTfP3yHQ1uZRJSsbVWy",
+    "proposeOwner": "2zHvgmepeX7qzBzBe7126YDBKG5D91UKRFH17vqi15RziF71XeGAKAhpurHtH8a5VLsb4noF1MCnXmULpdnZehTW",
+    "acceptOwner": "398UfBJTtLsAiGBMFbmPgFL9FwzqXmpM6jbKFQ6xa1HUMcfGgFRnHJemkzx2KDvZiQHxNqMdKQdjq4s96uGiEX6y"
+  },
+  "accounts": {
+    "config": "oWtcyPY7UhnwTE1m8yVDnSUAYCNFoCxESSo3jt236xa",
+    "guard": "Dy6iSo3VuCoQzDnvZniMFEKWeYz2BRJSKpH435ideNde",
+    "vaultAuthority": "21QeYx3JU7vhsNPd7qK79Hjg9PfXiQU3cxNafWxX5tPb",
+    "vaultUsdc": "9DFBZE2hLRiK7bGwdmQ4ozg2yECiFTHMEAvYMXBBJzDv",
+    "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  },
+  "roles": {
+    "owner": { "address": "8bRxTfBQ5fZgwo4LgLdE8Cv8ufZYu2T9j9ZL2zeukMed", "kms": "alias/solana-rfq-vault-owner" },
+    "solver": { "address": "0x178a224e10ae7752139a2ecc3d90e6e2ff4aa755", "kms": "alias/solana-rfq-vault-solver" },
+    "operator": { "address": "3KEMBxHEzXZDMGjMx44c8iLVwaPC6jgvKYZAYyTQw3r2", "kms": "alias/solana-rfq-vault-operator" },
+    "rebalanceDestination": "AHLqbLSqDmPgM783YASXm6a5GjtpUfKcq8LhjNwMpCSe",
+    "executor": "93ybugvUC6adhMScmm17LgGjPAzmHZxtpCPJte6dnEMC",
+    "rentReceiver": "93ybugvUC6adhMScmm17LgGjPAzmHZxtpCPJte6dnEMC",
+    "guardian": "4BPnBy5SWrumwNbCo6YiiRicfcm3kvtWiQX5gRDexJK9",
+    "deployer": "2D28bhh7Z2vDVxFGWah3K6xdpHbzgi5cc1WHyQTSyQ2B"
+  }
+}
