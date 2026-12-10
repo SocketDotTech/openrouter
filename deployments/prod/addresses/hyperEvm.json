@@ -1,5 +1,6 @@
 {
   "RFQVaultExecutor": "0x97caCa78AC2a94c67643d07843F85AFAa44a3ea5",
   "CctpClaimExecutor": "0x424a31a57f7c63918ecaa2fac38016a8af5a6ec2",
-  "HypercoreDepositExecutor": "0x20dfbf72767129c9305d7b34d67770815a793fb8"
+  "HypercoreDepositExecutor": "0x20dfbf72767129c9305d7b34d67770815a793fb8",
+  "MathManipulator": "0x3c3d4F3D636C06bcEb3bCc71EafE36486Ef40581"
 }

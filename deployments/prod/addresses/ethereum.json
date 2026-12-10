@@ -2,5 +2,6 @@
   "RFQVaultExecutor": "0x97caCa78AC2a94c67643d07843F85AFAa44a3ea5",
   "CelerExecutor": "0x61d2608694f786162d835e5773f019aeab64977d",
   "CctpClaimExecutor": "0x424a31a57f7c63918ecaa2fac38016a8af5a6ec2",
-  "CctpClaimExecutorEURC": "0x65abcdd2f4f1dc132fdca7c7660366e488f4b5f9"
+  "CctpClaimExecutorEURC": "0x65abcdd2f4f1dc132fdca7c7660366e488f4b5f9",
+  "MathManipulator": "0x3c3d4F3D636C06bcEb3bCc71EafE36486Ef40581"
 }
